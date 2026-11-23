@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asap3r"
+version = "0.1.0"
+description = "Training-free sparse global attention for DA3 and VGGT-Omega"
+readme = "README.md"
+authors = [{name = "The ASAP-3R Authors"}]
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = [
+    "torch==2.8.*",
+    "triton==3.4.0",
+    "numpy",
+]
+
+[project.urls]
+Paper = "https://arxiv.org/abs/2612.14391"
+"Project page" = "https://asap3r.github.io/"
+
+[project.optional-dependencies]
+test = ["pytest"]
+# Imports of the official model code, installed with --no-deps to keep these torch and triton pins.
+omega = ["numpy<2", "einops", "pillow", "safetensors", "torchvision"]
+da3 = [
+    "numpy<2",
+    "einops",
+    "pillow",
+    "safetensors",
+    "huggingface_hub",
+    "torchvision",
+    "opencv-python-headless",
+    "omegaconf",
+    "addict",
+    "evo",
+    "imageio",
+    "matplotlib",
+    "moviepy==1.0.3",
+    "plyfile",
+    "pycolmap",
+    "trimesh",
+    "tqdm",
+]
+# DA3-Bench evaluation with the SAF3R harness.
+eval = ["asap3r[da3]", "hydra-core", "open3d"]
+
+[tool.setuptools]
+packages = ["asap3r"]
