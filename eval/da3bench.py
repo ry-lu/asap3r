@@ -75,6 +75,8 @@ def parse_args():
     parser.add_argument("--checkpoint", required=True, help="DA3: Hugging Face cache dir, VGGT-Omega: checkpoint file")
     parser.add_argument("--saf3r", required=True, help="SAF3R repo root with DA3-Bench in workspace/benchmark_dataset")
     parser.add_argument("--budget", type=float, default=None, help="key budget, e.g. 0.10 (dense if not given)")
+    parser.add_argument("--method", choices=["original", "improved"], default="original",
+                        help="original: the ASAP-3R of the paper, improved: improved ASAP-3R")
     parser.add_argument("--datasets", nargs="+", default=DATASETS, choices=DATASETS)
     return parser.parse_args()
 
@@ -93,8 +95,8 @@ def main():
     build, infer, install = MODELS[args.model]
     model = build(args.checkpoint)
     if args.budget is not None:
-        install(model, args.budget)
-    print(f"model {args.model}, budget {args.budget or 'dense'}", flush=True)
+        install(model, args.budget, method=args.method)
+    print(f"model {args.model}, method {args.method}, budget {args.budget or 'dense'}", flush=True)
 
     for dataset_name in args.datasets:
         dataset_config = protocol.datasets[dataset_name]

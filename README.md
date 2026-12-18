@@ -17,7 +17,12 @@
 **TL;DR:** ASAP-3R is a training-free sparse attention that targets each query's top keys, setting a new Pareto front
 of speed and accuracy for 3D reconstruction.
 
-**Also seen in [LoopMap](https://github.com/facebookresearch/loopmap), which now uses ASAP-3R-inspired sparse attention for >10× faster inference by default!**
+**Update:** the improved ASAP-3R kernel is now included. `da3.install(model)` and `omega.install(model)` use it at a
+1% key budget, and `method="original"` runs the ASAP-3R of the paper, e.g.
+`da3.install(model, 0.10, method="original")`.
+It is meant for long sequences, so for short inputs with few tokens consider a larger budget.
+
+**Also seen in [LoopMap](https://github.com/facebookresearch/loopmap), which now uses improved ASAP-3R for >10× faster inference by default!**
 
 ## Install
 
@@ -35,13 +40,14 @@ DA3-GIANT downloads from Hugging Face on first use, and `vggt_omega_1b_512.pt` c
 
 ## Usage
 
-`install(model, budget)` replaces the global attention of a loaded model in place. The model then runs as before.
+`install(model, budget, method)` replaces the global attention of a loaded model in place.
+The model then runs as before.
 
 ```python
 from asap3r import da3, omega
 
-da3.install(da3_model, 0.10)      # a DepthAnything3 model (DA3-GIANT)
-omega.install(omega_model, 0.10)  # a VGGTOmega model
+da3.install(da3_model, 0.10, method="original")  # a DepthAnything3 model (DA3-GIANT)
+omega.install(omega_model, 0.10, method="original")  # a VGGTOmega model
 ```
 
 `asap3r/attention_pytorch.py` is a PyTorch version producing the same attention output for readability.
@@ -72,7 +78,7 @@ def reconstruct():
 
 
 dense, dense_seconds = reconstruct()
-da3.install(model, 0.10)  # 10% key budget
+da3.install(model, 0.10, method="original")  # 10% key budget
 sparse, sparse_seconds = reconstruct()
 print(f"{len(image_paths)} views: dense {dense_seconds:.2f} s, ASAP-3R {sparse_seconds:.2f} s")
 print(f"depth {sparse.depth.shape}, mean relative change {abs(sparse.depth / dense.depth - 1).mean():.4f}")
@@ -108,7 +114,7 @@ def reconstruct():
 
 
 dense, dense_seconds = reconstruct()
-omega.install(model, 0.10)  # 10% key budget
+omega.install(model, 0.10, method="original")  # 10% key budget
 sparse, sparse_seconds = reconstruct()
 print(f"{len(image_paths)} views: dense {dense_seconds:.2f} s, ASAP-3R {sparse_seconds:.2f} s")
 print(f"depth {tuple(sparse['depth'].shape)}, mean relative change "

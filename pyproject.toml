@@ -48,3 +48,6 @@ eval = ["asap3r[da3]", "hydra-core", "open3d"]
 
 [tool.setuptools]
 packages = ["asap3r"]
+
+[tool.pytest.ini_options]
+markers = ["cuda: needs a CUDA GPU for the Triton kernels"]

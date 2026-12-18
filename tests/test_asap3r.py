@@ -184,7 +184,7 @@ def test_install_da3(monkeypatch):
     layers = record_layers(monkeypatch, da3)
     with torch.no_grad():
         reference = model(images).float()
-        da3.install(model, 1.0)
+        da3.install(model, 1.0, method="original")
         output = model(images).float()
     assert layers == list(range(len(da3.GLOBAL_BLOCKS)))
     torch.testing.assert_close(output, reference, atol=MODEL_TOLERANCE, rtol=MODEL_TOLERANCE)
@@ -199,7 +199,7 @@ def test_install_omega(monkeypatch):
     model.inter_frame_attention_types = ["frame", "global"] * NUM_GLOBAL_LAYERS[omega]
     images = torch.randn(VIEWS, 3, IMAGE_SIZE, IMAGE_SIZE, device="cuda").half()
     layers = record_layers(monkeypatch, omega)
-    omega.install(model, 0.10)
+    omega.install(model, 0.10, method="original")
     with torch.no_grad():
         output = model(images)
     assert layers == list(range(NUM_GLOBAL_LAYERS[omega]))
